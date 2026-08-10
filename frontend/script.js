@@ -357,22 +357,15 @@ document.getElementById(
 }
 
 // USER DASHBOARD
+const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+const welcome = document.getElementById("welcomeUser");
 
-const currentUser =
-JSON.parse(
-localStorage.getItem("currentUser")
-);
-
-const welcome =
-document.getElementById("welcomeUser");
-
-if(welcome && currentUser){
-
-welcome.innerHTML =
-`Welcome ${currentUser.name}<br>
-Village : ${currentUser.village}<br>
-Mandal : ${currentUser.mandal}`;
-
+if (welcome) {
+    if (!currentUser) {
+        window.location.href = "user-login.html";
+    } else {
+        welcome.innerHTML = `Welcome <strong>${currentUser.name}</strong> &nbsp;|&nbsp; Village: <strong>${currentUser.village}</strong> &nbsp;|&nbsp; Mandal: <strong>${currentUser.mandal}</strong>`;
+    }
 }
 
 // COMPLAINT SUBMIT
