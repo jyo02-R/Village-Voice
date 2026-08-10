@@ -20,7 +20,7 @@ pattern="[a-zA-Z\s]+" title="Name should contain only letters and spaces">
 
 <input type="tel" id="phone"
 placeholder="Phone Number" required 
-pattern="[0-9]{10}" title="Phone number must be exactly 10 digits">
+pattern="[6-9][0-9]{9}" title="Phone number must be a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9">
 
 <input type="email" id="email"
 placeholder="Email Address" required>
@@ -51,6 +51,13 @@ Register
 
 </div>
 
+<script>
+if ("Notification" in window) {
+    if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+        Notification.requestPermission();
+    }
+}
+</script>
 <script src="script.js"></script>
 
 </body>

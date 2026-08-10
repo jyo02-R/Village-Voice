@@ -88,9 +88,9 @@ if (!nameRegex.test(name.trim())) {
     return;
 }
 
-const phoneRegex = /^\d{10}$/;
+const phoneRegex = /^[6-9]\d{9}$/;
 if (!phoneRegex.test(phone.trim())) {
-    alert("Phone number must be exactly 10 digits");
+    alert("Phone number must be a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9");
     return;
 }
 
@@ -142,7 +142,13 @@ const data=await response.json();
 
 if(response.ok){
 
-alert("Registration Successful! A welcome confirmation email has been sent to your registered address.");
+if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("📝 Registration Successful!", {
+        body: `Welcome to Village Voice, ${name}! Your account is now active.`
+    });
+}
+
+alert("Registration Successful");
 
 window.location.href="user-login.html";
 

@@ -35,15 +35,43 @@ Village Complaints
 
 </table>
 
-<div id="passwordSection" style="display:none; max-width:400px; margin:20px auto; padding:20px; border:1px solid #ddd; border-radius:5px; background:#f9f9f9; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-  <h3 style="margin-top:0;">🔑 Change Password</h3>
-  <form id="changePasswordForm">
-    <input type="password" id="currentPassword" placeholder="Current Password" required style="width:90%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px;">
-    <input type="password" id="newPassword" placeholder="New Password (min 6 chars)" required style="width:90%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px;">
-    <input type="password" id="confirmPassword" placeholder="Confirm New Password" required style="width:90%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px;">
-    <button type="submit" style="background:#28a745; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; width:100%; font-weight:bold;">Update Password</button>
-  </form>
+<!-- Modal Overlay for Changing Password -->
+<div id="passwordModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 1000;">
+  <div style="background: white; width: 90%; max-width: 400px; padding: 30px; border-radius: 12px; box-shadow: 0 15px 30px rgba(0,0,0,0.35); position: relative; animation: slideIn 0.3s ease;">
+    
+    <button onclick="toggleChangePassword()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; line-height: 1;">&times;</button>
+    
+    <h3 style="margin-top:0; color: #333; display: flex; align-items: center; gap: 8px; font-size: 20px;">🔑 Change Password</h3>
+    <p style="color: #666; font-size: 13px; margin-bottom: 20px; line-height: 1.4;">Protect your admin account by creating a new strong password.</p>
+    
+    <form id="changePasswordForm">
+      <div style="margin-bottom: 15px;">
+        <label style="display:block; font-size:11px; font-weight:bold; color:#555; margin-bottom:5px; text-transform: uppercase; letter-spacing: 0.5px;">Current Password</label>
+        <input type="password" id="currentPassword" required style="width:92%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:14px; outline: none;">
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="display:block; font-size:11px; font-weight:bold; color:#555; margin-bottom:5px; text-transform: uppercase; letter-spacing: 0.5px;">New Password</label>
+        <input type="password" id="newPassword" placeholder="Minimum 6 characters" required style="width:92%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:14px; outline: none;">
+      </div>
+      <div style="margin-bottom: 25px;">
+        <label style="display:block; font-size:11px; font-weight:bold; color:#555; margin-bottom:5px; text-transform: uppercase; letter-spacing: 0.5px;">Confirm New Password</label>
+        <input type="password" id="confirmPassword" required style="width:92%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:14px; outline: none;">
+      </div>
+      
+      <div style="display: flex; gap: 10px;">
+        <button type="button" onclick="toggleChangePassword()" style="flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 6px; background: #f5f5f5; cursor: pointer; font-weight: bold; color: #555; font-size: 14px;">Cancel</button>
+        <button type="submit" style="flex: 1; padding: 12px; border: none; border-radius: 6px; background: #28a745; color: white; cursor: pointer; font-weight: bold; font-size: 14px;">Save Changes</button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<style>
+@keyframes slideIn {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+</style>
 
 <script>
 
@@ -184,8 +212,8 @@ loadComplaints();
 }
 
 function toggleChangePassword() {
-  const section = document.getElementById("passwordSection");
-  section.style.display = section.style.display === "none" ? "block" : "none";
+  const modal = document.getElementById("passwordModal");
+  modal.style.display = modal.style.display === "none" ? "flex" : "none";
 }
 
 document.getElementById("changePasswordForm").addEventListener("submit", async function(e) {
