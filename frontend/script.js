@@ -364,7 +364,11 @@ if (welcome) {
     if (!currentUser) {
         window.location.href = "user-login.html";
     } else {
-        welcome.innerHTML = `Welcome <strong>${currentUser.name}</strong> &nbsp;|&nbsp; Village: <strong>${currentUser.village}</strong> &nbsp;|&nbsp; Mandal: <strong>${currentUser.mandal}</strong>`;
+        welcome.innerHTML = `
+            <div style="font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 8px;">👋 Welcome, <span style="color: #4a90e2;">${currentUser.name}</span></div>
+            <div style="font-size: 14px; margin-bottom: 5px; color: #555;"><span style="color: #2e7d32; font-weight: bold;">🏡 Village:</span> ${currentUser.village}</div>
+            <div style="font-size: 14px; color: #555;"><span style="color: #6a1b9a; font-weight: bold;">🏢 Mandal:</span> ${currentUser.mandal}</div>
+        `;
     }
 }
 

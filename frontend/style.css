@@ -622,3 +622,23 @@ border:2px solid #2E7D32 !important;
 box-shadow:0 0 8px rgba(46,125,50,0.5);
 
 }
+
+textarea{
+
+border:2px solid #2E7D32 !important;
+
+border-radius:10px;
+
+padding:12px;
+
+}
+
+textarea:focus{
+
+outline:none;
+
+border:2px solid #2E7D32 !important;
+
+box-shadow:0 0 8px rgba(46,125,50,0.5);
+
+}
