@@ -1,258 +1,497 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Sarpanch Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarpanch Dashboard - Village Voice</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1 style="text-align:center;margin-top:20px;">
-Village Complaints
-</h1>
+<div class="dashboard-container" style="max-width:1280px;">
 
-<div class="header-actions" style="display:flex; justify-content:space-between; align-items:center; margin: 20px 50px;">
-  <button onclick="logout()" class="btn-logout" style="background:#dc3545; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">🚪 Logout</button>
-  <button onclick="toggleChangePassword()" class="btn-password" style="background:#007bff; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">🔑 Change Password</button>
+  <div class="dashboard-top-bar">
+    <div>
+      <h1 style="text-align:left;margin-bottom:4px;" data-i18n="sarpanch_dash_title">Village Complaints Dashboard</h1>
+      <div id="sarpanchWelcome" style="font-size:14px;color:#4b5563;font-weight:600;"></div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div id="langSwitcherMount"></div>
+
+      <div class="notif-wrapper">
+        <button type="button" id="adminNotifBell" class="notif-bell-btn">
+          🔔 <span data-i18n="notif_title">Notifications</span>
+          <span id="adminNotifCount" class="notif-badge" style="display:none;">0</span>
+        </button>
+        <div id="adminNotifDropdown" class="notif-dropdown">
+          <div class="notif-dropdown-header">
+            <span data-i18n="notif_title">Notifications</span>
+            <button type="button" id="markAllAdminNotifBtn" class="btn-small" style="background:#2E7D32 !important;" data-i18n="notif_mark_all">Mark all read</button>
+          </div>
+          <div id="adminNotifList" class="notif-list"></div>
+        </div>
+      </div>
+
+      <button type="button" onclick="toggleChangePassword()" class="btn-small" style="background:#007bff !important;padding:10px 14px !important;" data-i18n="btn_change_password">🔑 Change Password</button>
+      <button type="button" onclick="logout()" class="btn-small" style="background:#dc3545 !important;padding:10px 14px !important;" data-i18n="btn_logout">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value" id="admTotal">0</div>
+      <div class="kpi-label" data-i18n="stats_total">Total Complaints</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-value" id="admUrgent">0</div>
+      <div class="kpi-label">🚨 Urgent / High</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-value" id="admPending">0</div>
+      <div class="kpi-label" data-i18n="stats_pending">Pending</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-value" id="admInProgress">0</div>
+      <div class="kpi-label" data-i18n="stats_in_progress">In Progress</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-value" id="admResolved">0</div>
+      <div class="kpi-label" data-i18n="stats_resolved">Resolved</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-value" id="admDuplicates">0</div>
+      <div class="kpi-label">🔁 Repeated / Duplicate</div>
+    </div>
+  </div>
+
+  <div id="urgentAlertBanner" class="duplicate-alert" style="background:#fef2f2;border-color:#fca5a5;border-left-color:#dc2626;color:#991b1b;">
+    <strong data-i18n="sarpanch_urgent_banner">🚨 Urgent / High Priority Issues Pending Attention</strong>
+    <span id="urgentAlertText"></span>
+  </div>
+
+  <!-- Filters -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">
+    <select id="statusFilter" style="width:auto;min-width:170px;margin:0;">
+      <option value="" data-i18n="filter_all_status">All Statuses</option>
+      <option value="Pending">Pending</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+    </select>
+
+    <select id="priorityFilter" style="width:auto;min-width:170px;margin:0;">
+      <option value="" data-i18n="filter_all_priority">All Priorities</option>
+      <option value="Urgent">Urgent</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
+      <input type="checkbox" id="duplicateOnlyFilter" style="width:auto;margin:0;">
+      <span data-i18n="filter_duplicates_only">Potential Duplicates Only</span>
+    </label>
+  </div>
+
+  <div class="table-scroll">
+    <table style="width:100%;margin:0;">
+      <thead>
+        <tr>
+          <th>ID &amp; Flags</th>
+          <th>Villager</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Media</th>
+          <th>Description &amp; Feedback</th>
+          <th>Status</th>
+          <th>Update Action</th>
+        </tr>
+      </thead>
+      <tbody id="complaintTable"></tbody>
+    </table>
+  </div>
+
 </div>
 
-<table border="1" width="100%">
-<thead>
-<tr>
-<th>ID</th>
-<th>Name</th>
-<th>Village</th>
-<th>Category</th>
-<th>Image</th>
-<th>Voice</th>
-<th>Description</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-
-<tbody id="complaintTable">
-</tbody>
-
-</table>
-
-<!-- Modal Overlay for Changing Password -->
-<div id="passwordModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 1000;">
-  <div style="background: white; width: 90%; max-width: 400px; padding: 30px; border-radius: 12px; box-shadow: 0 15px 30px rgba(0,0,0,0.35); position: relative; animation: slideIn 0.3s ease;">
-    
-    <button onclick="toggleChangePassword()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; line-height: 1;">&times;</button>
-    
-    <h3 style="margin-top:0; color: #333; display: flex; align-items: center; gap: 8px; font-size: 20px;">🔑 Change Password</h3>
-    <p style="color: #666; font-size: 13px; margin-bottom: 20px; line-height: 1.4;">Protect your admin account by creating a new strong password.</p>
-    
-    <form id="changePasswordForm">
-      <div style="margin-bottom: 15px;">
-        <label style="display:block; font-size:11px; font-weight:bold; color:#555; margin-bottom:5px; text-transform: uppercase; letter-spacing: 0.5px;">Current Password</label>
-        <input type="password" id="currentPassword" required style="width:92%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:14px; outline: none;">
-      </div>
-      <div style="margin-bottom: 15px;">
-        <label style="display:block; font-size:11px; font-weight:bold; color:#555; margin-bottom:5px; text-transform: uppercase; letter-spacing: 0.5px;">New Password</label>
-        <input type="password" id="newPassword" placeholder="Minimum 6 characters" required style="width:92%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:14px; outline: none;">
-      </div>
-      <div style="margin-bottom: 25px;">
-        <label style="display:block; font-size:11px; font-weight:bold; color:#555; margin-bottom:5px; text-transform: uppercase; letter-spacing: 0.5px;">Confirm New Password</label>
-        <input type="password" id="confirmPassword" required style="width:92%; padding:12px; border:1px solid #ccc; border-radius:6px; font-size:14px; outline: none;">
-      </div>
-      
-      <div style="display: flex; gap: 10px;">
-        <button type="button" onclick="toggleChangePassword()" style="flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 6px; background: #f5f5f5; cursor: pointer; font-weight: bold; color: #555; font-size: 14px;">Cancel</button>
-        <button type="submit" style="flex: 1; padding: 12px; border: none; border-radius: 6px; background: #28a745; color: white; cursor: pointer; font-weight: bold; font-size: 14px;">Save Changes</button>
+<!-- Modal: Status Update Note -->
+<div id="statusNoteModal" class="modal-overlay">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeStatusNoteModal()">&times;</button>
+    <h3 style="color:#2E7D32;margin-bottom:8px;">📝 Update Status &amp; Notify Villager</h3>
+    <p id="statusNoteSubtitle" style="font-size:13px;color:#4b5563;margin-bottom:12px;"></p>
+    <form id="statusNoteForm">
+      <input type="hidden" id="noteComplaintId">
+      <label class="field-label">Status</label>
+      <select id="noteStatusSelect" required style="width:100%;padding:10px;border:2px solid #2E7D32;border-radius:10px;margin:6px 0 12px;">
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+      <label class="field-label">Official Remark / Note (sent to villager)</label>
+      <textarea id="noteRemarkInput" placeholder="e.g. Repair team dispatched today..." style="width:100%;height:90px;padding:10px;border:2px solid #2E7D32;border-radius:10px;margin:6px 0 14px;"></textarea>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="closeStatusNoteModal()" class="btn-small" style="flex:1;background:#e5e7eb !important;color:#374151 !important;padding:10px !important;">Cancel</button>
+        <button type="submit" class="btn-small" style="flex:1;background:#2E7D32 !important;padding:10px !important;">Save &amp; Notify</button>
       </div>
     </form>
   </div>
 </div>
 
-<style>
-@keyframes slideIn {
-  from { transform: translateY(-30px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-</style>
+<!-- Modal: Change Password -->
+<div id="passwordModal" class="modal-overlay">
+  <div class="modal-box">
+    <button type="button" onclick="toggleChangePassword()" class="modal-close">&times;</button>
+    <h3 style="margin-top:0;color:#333;font-size:20px;">🔑 Change Password</h3>
+    <p style="color:#666;font-size:13px;margin-bottom:16px;">Protect your admin account by creating a new strong password.</p>
+    <form id="changePasswordForm">
+      <label class="field-label">Current Password</label>
+      <input type="password" id="currentPassword" required style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:6px 0 12px;">
+      <label class="field-label">New Password</label>
+      <input type="password" id="newPassword" placeholder="Minimum 6 characters" required style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:6px 0 12px;">
+      <label class="field-label">Confirm New Password</label>
+      <input type="password" id="confirmPassword" required style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:6px 0 16px;">
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="toggleChangePassword()" class="btn-small" style="flex:1;background:#e5e7eb !important;color:#374151 !important;padding:10px !important;">Cancel</button>
+        <button type="submit" class="btn-small" style="flex:1;background:#28a745 !important;padding:10px !important;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 
+<script src="i18n.js"></script>
 <script>
+const token = localStorage.getItem("adminToken");
+const sarpanchInfo = JSON.parse(localStorage.getItem("sarpanch") || "null");
 
-const table=document.getElementById("complaintTable");
-
-const token=localStorage.getItem("adminToken");
-
-loadComplaints();
-
-async function loadComplaints(){
-
-const response=await fetch(
-
-"/api/admin/complaints",
-
-{
-
-headers:{
-
-Authorization:"Bearer "+token
-
+if (!token) {
+  window.location.href = "sarpanch-login.html";
 }
 
+if (sarpanchInfo) {
+  document.getElementById("sarpanchWelcome").textContent =
+    `🏛️ ${sarpanchInfo.name} — ${sarpanchInfo.village} (${sarpanchInfo.mandal})`;
 }
 
-);
+const table = document.getElementById("complaintTable");
+let allComplaints = [];
 
-const data=await response.json();
-
-table.innerHTML="";
-
-data.complaints.forEach(c=>{
-
-table.innerHTML+=`
-
-<tr>
-
-<td>${c.complaintId}</td>
-
-<td>${c.name}</td>
-
-<td>${c.village}</td>
-
-<td>${c.category}</td>
-
-<td>
-
-${
-
-c.image
-
-?
-
-`<img src="/uploads/${c.image}" width="120">`
-
-:
-
-"No Image"
-
+function esc(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-</td>
-
-<td>
-
-${
-
-c.audio
-
-?
-
-`<audio controls><source src="/uploads/${c.audio}"></audio>`
-
-:
-
-"No Audio"
-
+function statusBadge(status) {
+  const cls = status === "In Progress" ? "badge-progress" : status === "Resolved" ? "badge-resolved" : "badge-pending";
+  const label = window.VV_I18N ? VV_I18N.translateStatus(status) : status;
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
 
-</td>
+function priorityBadge(priority) {
+  const cls = priority === "Urgent" ? "badge-urgent" : priority === "High" ? "badge-high" : priority === "Low" ? "badge-low" : "badge-medium";
+  const prefix = priority === "Urgent" ? "🚨 " : priority === "High" ? "🔥 " : "";
+  return `<span class="badge ${cls}">${prefix}${esc(priority)}</span>`;
+}
 
-<td>${c.description}</td>
+function renderComplaintsTable() {
+  const statusF = document.getElementById("statusFilter").value;
+  const priorityF = document.getElementById("priorityFilter").value;
+  const dupOnly = document.getElementById("duplicateOnlyFilter").checked;
 
-<td>${c.status}</td>
+  const filtered = allComplaints.filter((c) => {
+    if (statusF && c.status !== statusF) return false;
+    if (priorityF && c.priority !== priorityF) return false;
+    if (dupOnly && !c.isGroupedDuplicate) return false;
+    return true;
+  });
 
-<td>
+  if (filtered.length === 0) {
+    table.innerHTML = `<tr><td colspan="8" style="color:#6b7280;padding:24px;">No complaints match the current filter.</td></tr>`;
+    return;
+  }
 
-<select onchange="updateStatus('${c._id}',this.value)">
+  table.innerHTML = filtered.map((c) => {
+    const rowClass = c.status !== "Resolved"
+      ? (c.priority === "Urgent" ? "row-urgent" : c.priority === "High" ? "row-high" : "")
+      : "";
 
-<option value="Pending" ${c.status=="Pending"?"selected":""}>Pending</option>
+    const reopenTag = c.reopenCount > 0
+      ? `<div><span class="badge badge-reopened">🔄 Reopened x${c.reopenCount}</span></div>`
+      : "";
 
-<option value="Completed" ${c.status=="Completed"?"selected":""}>Completed</option>
+    const dupTag = c.isGroupedDuplicate
+      ? `<div><span class="badge badge-duplicate">🔁 Repeated (${c.duplicateGroupCount}x)</span></div>`
+      : "";
 
-</select>
+    const mediaHtml = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        ${c.image ? `<img src="/uploads/${encodeURIComponent(c.image)}" width="100" style="border-radius:8px;">` : "<small style='color:#9ca3af;'>No Image</small>"}
+        ${c.audio ? `<audio controls style="width:175px;"><source src="/uploads/${encodeURIComponent(c.audio)}"></audio>` : "<small style='color:#9ca3af;'>No Voice</small>"}
+      </div>
+    `;
 
-</td>
+    const descText = c.description
+      ? esc(c.description)
+      : `<em style="color:#6b7280;">(Voice complaint only)</em>`;
 
-</tr>
+    const reopenNote = c.reopenReason
+      ? `<div style="margin-top:6px;font-size:12px;color:#6b21a8;"><strong>Reopen Reason:</strong> ${esc(c.reopenReason)}</div>`
+      : "";
 
-`;
+    const dupNote = c.duplicateReason
+      ? `<div style="margin-top:4px;font-size:11px;color:#854d0e;">${esc(c.duplicateReason)}</div>`
+      : "";
 
+    const fbBlock = c.feedback && c.feedback.rating
+      ? `<div style="margin-top:6px;padding:6px;background:#fefce8;border-radius:6px;font-size:12px;">
+           ⭐ ${c.feedback.rating}/5 — ${c.feedback.actuallySolved ? "✅ Solved" : "❌ Not Solved"}
+           ${c.feedback.comment ? `<div>"${esc(c.feedback.comment)}"</div>` : ""}
+         </div>`
+      : "";
+
+    return `
+      <tr class="${rowClass}">
+        <td>
+          <strong>${esc(c.complaintId)}</strong>
+          ${reopenTag}
+          ${dupTag}
+          <div style="font-size:11px;color:#6b7280;margin-top:4px;">${new Date(c.createdAt).toLocaleDateString()}</div>
+        </td>
+        <td>${esc(c.name)}</td>
+        <td>${esc(window.VV_I18N ? VV_I18N.translateCategory(c.category) : c.category)}</td>
+        <td>
+          ${priorityBadge(c.priority)}
+          <div style="margin-top:6px;">
+            <select onchange="updatePriority('${c._id}', this.value)" style="padding:4px 6px;font-size:12px;margin:0;width:auto;">
+              <option value="Low" ${c.priority === "Low" ? "selected" : ""}>Low</option>
+              <option value="Medium" ${c.priority === "Medium" ? "selected" : ""}>Medium</option>
+              <option value="High" ${c.priority === "High" ? "selected" : ""}>High</option>
+              <option value="Urgent" ${c.priority === "Urgent" ? "selected" : ""}>Urgent</option>
+            </select>
+          </div>
+        </td>
+        <td>${mediaHtml}</td>
+        <td style="text-align:left;max-width:260px;">
+          ${descText}
+          ${reopenNote}
+          ${dupNote}
+          ${fbBlock}
+        </td>
+        <td>${statusBadge(c.status)}</td>
+        <td>
+          <select onchange="updateStatus('${c._id}', this.value)" style="padding:6px;font-size:12px;margin:0 0 6px;width:130px;">
+            <option value="Pending" ${c.status === "Pending" ? "selected" : ""}>Pending</option>
+            <option value="In Progress" ${c.status === "In Progress" ? "selected" : ""}>In Progress</option>
+            <option value="Resolved" ${c.status === "Resolved" ? "selected" : ""}>Resolved</option>
+          </select>
+          <div>
+            <button type="button" class="btn-small" style="background:#2563eb !important;font-size:11px !important;" onclick="openStatusNoteModal('${c._id}', '${esc(c.complaintId)}', '${esc(c.status)}', '${esc(c.statusRemark || "")}')">📝 Note / Update</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadComplaints() {
+  try {
+    const response = await fetch("/api/admin/complaints", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    if (response.status === 401) {
+      logout();
+      return;
+    }
+    const data = await response.json();
+    allComplaints = data.complaints || [];
+
+    const s = data.summary || {};
+    document.getElementById("admTotal").textContent = s.total ?? allComplaints.length;
+    document.getElementById("admUrgent").textContent = (s.urgentCount || 0) + (s.highCount || 0);
+    document.getElementById("admPending").textContent = s.pending ?? 0;
+    document.getElementById("admInProgress").textContent = s.inProgress ?? 0;
+    document.getElementById("admResolved").textContent = s.resolved ?? 0;
+    document.getElementById("admDuplicates").textContent = s.duplicateCount ?? 0;
+
+    const urgentTotal = (s.urgentCount || 0) + (s.highCount || 0);
+    const banner = document.getElementById("urgentAlertBanner");
+    if (urgentTotal > 0) {
+      banner.style.display = "block";
+      document.getElementById("urgentAlertText").textContent =
+        ` (${s.urgentCount || 0} Urgent, ${s.highCount || 0} High priority unresolved)`;
+    } else {
+      banner.style.display = "none";
+    }
+
+    renderComplaintsTable();
+  } catch (err) {
+    console.error("Failed to load complaints:", err);
+  }
+}
+
+async function updateStatus(id, status, note = "") {
+  const res = await fetch("/api/admin/complaints/" + id, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ status, note })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    loadComplaints();
+  } else {
+    alert(data.message || "Failed to update status");
+  }
+}
+
+async function updatePriority(id, priority) {
+  const res = await fetch(`/api/admin/complaints/${id}/priority`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token
+    },
+    body: JSON.stringify({ priority })
+  });
+  if (res.ok) {
+    loadComplaints();
+  }
+}
+
+function openStatusNoteModal(id, complaintId, status, existingRemark) {
+  document.getElementById("noteComplaintId").value = id;
+  document.getElementById("statusNoteSubtitle").textContent = `Complaint ${complaintId}`;
+  document.getElementById("noteStatusSelect").value = status;
+  document.getElementById("noteRemarkInput").value = existingRemark;
+  document.getElementById("statusNoteModal").classList.add("open");
+}
+
+function closeStatusNoteModal() {
+  document.getElementById("statusNoteModal").classList.remove("open");
+}
+
+document.getElementById("statusNoteForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("noteComplaintId").value;
+  const status = document.getElementById("noteStatusSelect").value;
+  const note = document.getElementById("noteRemarkInput").value.trim();
+  await updateStatus(id, status, note);
+  closeStatusNoteModal();
 });
 
+// Sarpanch Notifications
+const adminNotifBell = document.getElementById("adminNotifBell");
+const adminNotifDropdown = document.getElementById("adminNotifDropdown");
+const adminNotifCount = document.getElementById("adminNotifCount");
+const adminNotifList = document.getElementById("adminNotifList");
+
+async function loadAdminNotifications() {
+  try {
+    const res = await fetch("/api/admin/notifications", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = data.notifications || [];
+    const unread = data.unreadCount || 0;
+
+    adminNotifCount.textContent = String(unread);
+    adminNotifCount.style.display = unread > 0 ? "inline-block" : "none";
+
+    if (list.length === 0) {
+      adminNotifList.innerHTML = `<div style="padding:14px;text-align:center;color:#6b7280;font-size:13px;">No notifications yet.</div>`;
+      return;
+    }
+
+    adminNotifList.innerHTML = list.map((n) => `
+      <div class="notif-item ${n.read ? "" : "unread"}" onclick="markAdminNotifRead('${n._id}')">
+        <div class="notif-item-title">${esc(n.title)}</div>
+        <div class="notif-item-msg">${esc(n.message)}</div>
+        <div class="notif-item-time">${new Date(n.createdAt).toLocaleString()}</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("Failed to fetch admin notifications:", err);
+  }
 }
 
-async function updateStatus(id,status){
-
-await fetch(
-
-"/api/admin/complaints/"+id,
-
-{
-
-method:"PUT",
-
-headers:{
-
-"Content-Type":"application/json",
-
-Authorization:"Bearer "+token
-
-},
-
-body:JSON.stringify({
-
-status
-
-})
-
+async function markAdminNotifRead(id) {
+  await fetch(`/api/admin/notifications/${id}/read`, {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token }
+  });
+  loadAdminNotifications();
 }
 
-);
+adminNotifBell.addEventListener("click", (e) => {
+  e.stopPropagation();
+  adminNotifDropdown.classList.toggle("open");
+});
 
-alert("Status Updated");
+document.addEventListener("click", (e) => {
+  if (!adminNotifDropdown.contains(e.target) && !adminNotifBell.contains(e.target)) {
+    adminNotifDropdown.classList.remove("open");
+  }
+});
 
-loadComplaints();
+document.getElementById("markAllAdminNotifBtn").addEventListener("click", async (e) => {
+  e.stopPropagation();
+  await fetch("/api/admin/notifications/read-all", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token }
+  });
+  loadAdminNotifications();
+});
 
-}
+document.getElementById("statusFilter").addEventListener("change", renderComplaintsTable);
+document.getElementById("priorityFilter").addEventListener("change", renderComplaintsTable);
+document.getElementById("duplicateOnlyFilter").addEventListener("change", renderComplaintsTable);
+window.addEventListener("vv:langchange", renderComplaintsTable);
 
 function toggleChangePassword() {
-  const modal = document.getElementById("passwordModal");
-  modal.style.display = modal.style.display === "none" ? "flex" : "none";
+  document.getElementById("passwordModal").classList.toggle("open");
 }
 
-document.getElementById("changePasswordForm").addEventListener("submit", async function(e) {
+document.getElementById("changePasswordForm").addEventListener("submit", async function (e) {
   e.preventDefault();
   const currentPassword = document.getElementById("currentPassword").value;
   const newPassword = document.getElementById("newPassword").value;
   const confirmPassword = document.getElementById("confirmPassword").value;
 
   if (newPassword !== confirmPassword) {
-      alert("New passwords do not match!");
-      return;
+    alert("New passwords do not match!");
+    return;
   }
-
   if (newPassword.length < 6) {
-      alert("New password must be at least 6 characters long!");
-      return;
+    alert("New password must be at least 6 characters long!");
+    return;
   }
 
   try {
-      const response = await fetch("/api/admin/change-password", {
-          method: "PUT",
-          headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + token
-          },
-          body: JSON.stringify({ currentPassword, newPassword })
-      });
-
-      const data = await response.json();
-      if (response.ok) {
-          alert("Password updated successfully!");
-          document.getElementById("changePasswordForm").reset();
-          toggleChangePassword();
-      } else {
-          alert(data.message || "Failed to update password");
-      }
+    const response = await fetch("/api/admin/change-password", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    const data = await response.json();
+    if (response.ok) {
+      alert("Password updated successfully!");
+      document.getElementById("changePasswordForm").reset();
+      toggleChangePassword();
+    } else {
+      alert(data.message || "Failed to update password");
+    }
   } catch (err) {
-      alert("Error connecting to server");
-      console.error(err);
+    alert("Error connecting to server");
   }
 });
 
@@ -262,6 +501,12 @@ function logout() {
   window.location.href = "index.html";
 }
 
+loadComplaints();
+loadAdminNotifications();
+setInterval(() => {
+  loadComplaints();
+  loadAdminNotifications();
+}, 20000);
 </script>
 
 </body>

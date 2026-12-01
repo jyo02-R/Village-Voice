@@ -3,82 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>User Dashboard</title>
+<title>User Dashboard - Village Voice</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="form-container">
+<div class="dashboard-container">
 
-<h1>📢 Register Complaint</h1>
+  <div class="dashboard-top-bar">
+    <div>
+      <h1 style="text-align:left;margin-bottom:8px;" data-i18n="dash_heading">📢 Register Complaint</h1>
+      <div id="welcomeUser"></div>
+    </div>
 
-<div class="dashboard-header" style="margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
-  <div id="welcomeUser"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div id="langSwitcherMount"></div>
+
+      <div class="notif-wrapper">
+        <button type="button" id="userNotifBell" class="notif-bell-btn">
+          🔔 <span data-i18n="notif_title">Notifications</span>
+          <span id="userNotifCount" class="notif-badge" style="display:none;">0</span>
+        </button>
+        <div id="userNotifDropdown" class="notif-dropdown">
+          <div class="notif-dropdown-header">
+            <span data-i18n="notif_title">Notifications</span>
+            <button type="button" id="markAllUserNotifBtn" class="btn-small" style="background:#2E7D32 !important;" data-i18n="notif_mark_all">Mark all read</button>
+          </div>
+          <div id="userNotifList" class="notif-list"></div>
+        </div>
+      </div>
+
+      <button type="button" onclick="logout()" class="btn-small" style="background:#dc3545 !important;padding:10px 14px !important;" data-i18n="btn_logout">🚪 Logout</button>
+    </div>
+  </div>
+
+  <form id="complaintForm">
+
+    <select id="category" required>
+      <option value="" data-i18n="opt_select_cat">Select Category</option>
+      <option value="Road Damage" data-i18n="cat_road">Road Damage</option>
+      <option value="Water Supply" data-i18n="cat_water">Water Supply</option>
+      <option value="Drainage" data-i18n="cat_drainage">Drainage</option>
+      <option value="Street Light" data-i18n="cat_light">Street Light</option>
+      <option value="Garbage Collection" data-i18n="cat_garbage">Garbage Collection</option>
+      <option value="Other" data-i18n="cat_other">Other</option>
+    </select>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+      <div>
+        <label class="field-label" for="language" data-i18n="opt_select_lang">Complaint Language</label>
+        <select id="language" required>
+          <option value="English" data-i18n="lang_english">English</option>
+          <option value="Telugu" data-i18n="lang_telugu">Telugu</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="priority" data-i18n="lbl_priority">🚦 Urgency / Priority</label>
+        <select id="priority">
+          <option value="Medium" selected data-i18n="pri_medium">Medium - Standard issue</option>
+          <option value="Low" data-i18n="pri_low">Low - Minor issue</option>
+          <option value="High" data-i18n="pri_high">High - Needs quick action</option>
+          <option value="Urgent" data-i18n="pri_urgent">Urgent - Safety / Emergency 🚨</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="duplicateWarningBox" class="duplicate-alert">
+      <strong data-i18n="dup_warning_title">⚠️ Similar Complaint(s) Already Reported in Your Village</strong>
+      <ul id="duplicateMatchesList"></ul>
+      <small data-i18n="dup_warning_note">You can still submit if this is a separate location or new occurrence.</small>
+    </div>
+
+    <label class="field-label" for="description" data-i18n="lbl_description">📝 Complaint Description (Optional if recording voice)</label>
+    <textarea
+      id="description"
+      placeholder="Describe your issue (optional if you record a voice complaint)"
+      data-i18n-placeholder="ph_description"
+      style="width:100%;height:110px;"></textarea>
+
+    <label class="field-label" for="image" data-i18n="lbl_upload_image">📷 Upload Image (Optional)</label>
+    <input type="file" id="image" accept="image/*">
+
+    <div class="voice-box">
+      <label class="field-label" style="margin-top:0;" data-i18n="lbl_voice_complaint">🎤 Voice Complaint (Record, Play, Pause, Delete or Re-record)</label>
+
+      <div class="voice-controls">
+        <button type="button" id="startRecording" class="voice-btn rec" data-i18n="btn_start_rec">🎤 Record</button>
+        <button type="button" id="pauseRecording" class="voice-btn pause" disabled data-i18n="btn_pause_rec">⏸ Pause</button>
+        <button type="button" id="stopRecording" class="voice-btn stop" disabled data-i18n="btn_stop_rec">⏹ Stop</button>
+      </div>
+
+      <div class="voice-status-row">
+        <span id="recordingStatus" data-i18n="rec_idle">Ready to record voice complaint</span>
+        <span id="recordingTimer" class="voice-timer">00:00</span>
+      </div>
+
+      <div id="voicePreviewWrap" class="voice-preview-wrap">
+        <audio id="audioPreview" controls></audio>
+        <div class="voice-controls" style="margin-top:0;">
+          <button type="button" id="playPreviewBtn" class="voice-btn play" data-i18n="btn_play_rec">▶ Play Preview</button>
+          <button type="button" id="rerecordBtn" class="voice-btn rerecord" data-i18n="btn_rerecord">🔄 Re-record</button>
+          <button type="button" id="deleteRecordingBtn" class="voice-btn delete" data-i18n="btn_delete_rec">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" data-i18n="btn_submit_complaint">Submit Complaint</button>
+
+  </form>
+
+  <hr style="margin:30px 0;border:none;border-top:1px solid #e5e7eb;">
+
+  <h2 style="color:#2E7D32;margin-bottom:8px;" data-i18n="my_complaints_heading">📋 My Complaints &amp; Status Tracking</h2>
+  <div id="myComplaints" class="complaint-cards-list"></div>
+
 </div>
 
-<form id="complaintForm">
-
-<select id="category" required>
-<option value="">Select Category</option>
-<option>Road Damage</option>
-<option>Water Supply</option>
-<option>Drainage</option>
-<option>Street Light</option>
-<option>Garbage Collection</option>
-<option>Other</option>
-</select>
-
-<select id="language" required>
-<option value="">Select Language</option>
-<option>English</option>
-<option>Telugu</option>
-</select>
-
-<textarea
-id="description"
-placeholder="Enter Complaint"
-required
-style="width:100%;height:120px;">
-</textarea>
-
-<label>📷 Upload Image</label>
-<input type="file"
-id="image"
-accept="image/*">
-
-<label>🎤 Upload Voice</label>
-
-<button type="button" id="startRecording">
-🎤 Start Recording
-</button>
-
-<button type="button" id="stopRecording">
-⏹ Stop Recording
-</button>
-
-<p id="recordingStatus">Not Recording</p>
-
-<button type="submit">
-Submit Complaint
-</button>
-
-<table border="1" width="100%">
-<tr>
-<th>ID</th>
-<th>Category</th>
-<th>Status</th>
-</tr>
-
-<tbody id="myComplaints">
-</tbody>
-
-</table>
-
-<button type="button" onclick="logout()" style="background:#dc3545; color:white; border:none; padding:12px; border-radius:6px; cursor:pointer; width:100%; font-weight:bold; margin-top:20px; font-size:15px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow: 0 4px 6px rgba(220, 53, 69, 0.15);">🚪 Logout</button>
-</form>
-
+<!-- Reopen Complaint Modal -->
+<div id="reopenModal" class="modal-overlay">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeReopenModal()">&times;</button>
+    <h3 style="color:#6b21a8;margin-bottom:8px;" data-i18n="reopen_modal_title">🔄 Reopen Complaint</h3>
+    <p style="font-size:13px;color:#4b5563;margin-bottom:12px;" data-i18n="reopen_modal_desc">Let the Sarpanch know why this issue is still unresolved.</p>
+    <form id="reopenForm">
+      <input type="hidden" id="reopenComplaintId">
+      <textarea id="reopenReason" required placeholder="Explain what is still not fixed..." data-i18n-placeholder="ph_reopen_reason" style="width:100%;height:95px;padding:10px;border:2px solid #7c3aed;border-radius:10px;margin-bottom:14px;"></textarea>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="closeReopenModal()" class="btn-small" style="flex:1;background:#e5e7eb !important;color:#374151 !important;padding:10px !important;" data-i18n="btn_cancel">Cancel</button>
+        <button type="submit" class="btn-small btn-reopen" style="flex:1;padding:10px !important;" data-i18n="btn_confirm_reopen">Reopen Complaint</button>
+      </div>
+    </form>
+  </div>
 </div>
 
+<!-- Feedback Modal -->
+<div id="feedbackModal" class="modal-overlay">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeFeedbackModal()">&times;</button>
+    <h3 style="color:#ca8a04;margin-bottom:10px;" data-i18n="fb_modal_title">⭐ Rate Problem Resolution</h3>
+    <form id="feedbackForm">
+      <input type="hidden" id="feedbackComplaintId">
+      <label class="field-label" data-i18n="fb_question">Was the problem actually solved?</label>
+      <select id="fbActuallySolved" required style="width:100%;padding:10px;border:2px solid #2E7D32;border-radius:10px;margin:8px 0 12px;">
+        <option value="true" data-i18n="fb_yes">✅ Yes, problem solved</option>
+        <option value="false" data-i18n="fb_no">❌ No, still unresolved</option>
+      </select>
+
+      <label class="field-label" data-i18n="fb_rating_label">Rating (1 to 5 stars)</label>
+      <div class="star-picker" id="starPicker">
+        <button type="button" class="star-btn" data-val="1">★</button>
+        <button type="button" class="star-btn" data-val="2">★</button>
+        <button type="button" class="star-btn" data-val="3">★</button>
+        <button type="button" class="star-btn" data-val="4">★</button>
+        <button type="button" class="star-btn selected" data-val="5">★</button>
+      </div>
+      <input type="hidden" id="fbRatingValue" value="5">
+
+      <textarea id="fbComment" placeholder="Share any comments about the work quality (optional)..." data-i18n-placeholder="ph_fb_comment" style="width:100%;height:80px;padding:10px;border:2px solid #2E7D32;border-radius:10px;margin-bottom:14px;"></textarea>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="closeFeedbackModal()" class="btn-small" style="flex:1;background:#e5e7eb !important;color:#374151 !important;padding:10px !important;" data-i18n="btn_cancel">Cancel</button>
+        <button type="submit" class="btn-small" style="flex:1;background:#2E7D32 !important;padding:10px !important;" data-i18n="btn_submit_feedback">Submit Feedback</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
 <script src="script.js"></script>
 
 </body>

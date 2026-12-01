@@ -7,144 +7,220 @@
 <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body id="home">
 <header class="navbar">
 
 <div class="logo-section">
-
-<img src="logo.png" class="logo">
-
-<h2>Village Voice</h2>
-
+  <img src="logo.png" class="logo" alt="Village Voice Logo">
+  <h2 data-i18n="brand_name">Village Voice</h2>
 </div>
 
-<nav>
-
-<a href="#home">Home</a>
-
-<a href="#about">About</a>
-
-<a href="register.html">Register</a>
-
-<a href="user-login.html">Login</a>
-
-<a href="#contact">Contact</a>
-
-</nav>
+<div class="nav-right">
+  <nav>
+    <a href="#home" data-i18n="nav_home">Home</a>
+    <a href="#about" data-i18n="nav_about">About</a>
+    <a href="#statistics" data-i18n="nav_stats">Statistics</a>
+    <a href="register.html" data-i18n="nav_register">Register</a>
+    <a href="user-login.html" data-i18n="nav_login">Login</a>
+    <a href="#contact" data-i18n="nav_contact">Contact</a>
+  </nav>
+  <div id="langSwitcherMount"></div>
+</div>
 
 </header>
+
 <div class="hero">
+  <div class="overlay">
+    <div class="hero-box">
+      <h1 data-i18n="hero_title">🌾 Village Voice</h1>
+      <h2 data-i18n="hero_subtitle">Your Voice, Our Responsibility</h2>
+      <p data-i18n="hero_desc">Digital Complaint Management System for Rural Infrastructure</p>
 
-    <div class="overlay">
-
-        <div class="hero-box">
-
-            <h1>🌾 Village Voice</h1>
-
-            <h2>Your Voice, Our Responsibility</h2>
-
-            <p>
-                Digital Complaint Management System for Rural Infrastructure
-            </p>
-
-            <div class="btn-group">
-
-                <button onclick="window.location.href='register.html'">
-                    📝 Register
-                </button>
-
-                <button onclick="window.location.href='user-login.html'">
-                    👤 User Login
-                </button>
-
-                <button onclick="window.location.href='sarpanch-select.html'">
-                    🏛️ Sarpanch Login
-                </button>
-
-            </div>
-
-        </div>
-
+      <div class="btn-group">
+        <button onclick="window.location.href='register.html'" data-i18n="btn_register">📝 Register</button>
+        <button onclick="window.location.href='user-login.html'" data-i18n="btn_user_login">👤 User Login</button>
+        <button onclick="window.location.href='sarpanch-select.html'" data-i18n="btn_sarpanch_login">🏛️ Sarpanch Login</button>
+      </div>
     </div>
-
+  </div>
 </div>
+
 <section id="about" class="section-box">
-
-<h2>About Village Voice</h2>
-
-<p>
-
-Village Voice is a Rural Infrastructure Complaint Management System developed to help villagers report infrastructure issues easily.
-
-Users can submit complaints regarding roads, drainage, water supply, sanitation, street lights and other village problems using English, Telugu, images and voice recordings.
-
-The concerned Sarpanch can monitor and resolve complaints efficiently.
-
-</p>
-
+  <h2 data-i18n="about_heading">About Village Voice</h2>
+  <p data-i18n="about_body">
+    Village Voice is a Rural Infrastructure Complaint Management System developed to help villagers report infrastructure issues easily.
+    Users can submit complaints regarding roads, drainage, water supply, sanitation, street lights and other village problems using English, Telugu, images and voice recordings.
+    The concerned Sarpanch can monitor and resolve complaints efficiently.
+  </p>
 </section>
 
 <section class="features">
+  <div class="feature-card">
+    🛣️
+    <h3 data-i18n="card_road_title">Road Issues</h3>
+    <p data-i18n="card_road_desc">Report damaged roads.</p>
+  </div>
 
-<div class="feature-card">
+  <div class="feature-card">
+    💧
+    <h3 data-i18n="card_water_title">Water Supply</h3>
+    <p data-i18n="card_water_desc">Report water problems.</p>
+  </div>
 
-🛣️
+  <div class="feature-card">
+    💡
+    <h3 data-i18n="card_light_title">Street Lights</h3>
+    <p data-i18n="card_light_desc">Report faulty lights.</p>
+  </div>
 
-<h3>Road Issues</h3>
-
-<p>Report damaged roads.</p>
-
-</div>
-
-<div class="feature-card">
-
-💧
-
-<h3>Water Supply</h3>
-
-<p>Report water problems.</p>
-
-</div>
-
-<div class="feature-card">
-
-💡
-
-<h3>Street Lights</h3>
-
-<p>Report faulty lights.</p>
-
-</div>
-
-<div class="feature-card">
-
-🗑️
-
-<h3>Sanitation</h3>
-
-<p>Report garbage issues.</p>
-
-</div>
-
+  <div class="feature-card">
+    🗑️
+    <h3 data-i18n="card_sanitation_title">Sanitation</h3>
+    <p data-i18n="card_sanitation_desc">Report garbage issues.</p>
+  </div>
 </section>
+
+<!-- PUBLIC VILLAGE STATISTICS -->
+<section id="statistics" class="section-box">
+  <div class="stats-header-row">
+    <div>
+      <h2 data-i18n="stats_heading" style="margin-bottom:4px;">📊 Village-Level Public Statistics</h2>
+      <p style="font-size:14px;color:#4b5563;" data-i18n="stats_subheading">Transparent tracking of complaints and resolution rates across villages.</p>
+    </div>
+    <div>
+      <select id="statsMandalFilter" style="padding:10px 14px;border:2px solid #2E7D32;border-radius:10px;font-weight:600;">
+        <option value="" data-i18n="stats_filter_mandal">All Mandals</option>
+        <option value="Kothavalasa">Kothavalasa</option>
+        <option value="Bobbili">Bobbili</option>
+        <option value="Vizianagaram">Vizianagaram</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="publicKpiGrid" class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value" id="statTotal">-</div>
+      <div class="kpi-label" data-i18n="stats_total">Total Complaints</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-value" id="statPending">-</div>
+      <div class="kpi-label" data-i18n="stats_pending">Pending</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-value" id="statInProgress">-</div>
+      <div class="kpi-label" data-i18n="stats_in_progress">In Progress</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-value" id="statResolved">-</div>
+      <div class="kpi-label" data-i18n="stats_resolved">Resolved</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-value" id="statRate">-</div>
+      <div class="kpi-label" data-i18n="stats_resolution_rate">Resolution Rate</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="statRating">-</div>
+      <div class="kpi-label" data-i18n="stats_avg_rating">Citizen Rating</div>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table style="width:100%;margin:0;">
+      <thead>
+        <tr>
+          <th data-i18n="stats_mandal_col">Mandal</th>
+          <th data-i18n="stats_village_col">Village</th>
+          <th data-i18n="stats_total">Total Complaints</th>
+          <th data-i18n="stats_pending">Pending</th>
+          <th data-i18n="stats_in_progress">In Progress</th>
+          <th data-i18n="stats_resolved">Resolved</th>
+          <th data-i18n="stats_rate_col">Resolution %</th>
+        </tr>
+      </thead>
+      <tbody id="villageStatsBody">
+        <tr><td colspan="7" data-i18n="stats_loading">Loading village statistics...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section id="contact" class="contact-section">
-
-<h2>Contact Us</h2>
-
-<p>📞 Phone : 9876543210</p>
-
-<p>📧 Email : villagevoice@gmail.com</p>
-
-<p>📍 Address : Rural Service Center</p>
-
+  <h2 data-i18n="contact_heading">Contact Us</h2>
+  <p data-i18n="contact_phone">📞 Phone : 9876543210</p>
+  <p data-i18n="contact_email">📧 Email : villagevoice@gmail.com</p>
+  <p data-i18n="contact_address">📍 Address : Rural Service Center</p>
 </section>
+
 <footer>
-
-<p>
-© 2026 Village Voice | Rural Infrastructure Complaint Management System
-</p>
-
+  <p data-i18n="footer_text">© 2026 Village Voice | Rural Infrastructure Complaint Management System</p>
 </footer>
 
+<script src="i18n.js"></script>
+<script>
+let cachedStatsData = null;
+
+function esc(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderPublicStats(data) {
+  if (!data || !data.summary) return;
+  const s = data.summary;
+  document.getElementById("statTotal").textContent = s.total;
+  document.getElementById("statPending").textContent = s.pending;
+  document.getElementById("statInProgress").textContent = s.inProgress;
+  document.getElementById("statResolved").textContent = s.resolved;
+  document.getElementById("statRate").textContent = s.resolutionRate + "%";
+  document.getElementById("statRating").textContent = s.avgRating !== null ? `★ ${s.avgRating}/5` : "—";
+
+  const tbody = document.getElementById("villageStatsBody");
+  if (!data.byVillage || data.byVillage.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#6b7280;">${esc(VV_I18N.t("stats_empty"))}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.byVillage.map(v => `
+    <tr>
+      <td>${esc(v.mandal)}</td>
+      <td><strong>${esc(v.village)}</strong></td>
+      <td>${v.total}</td>
+      <td><span class="badge badge-pending">${v.pending}</span></td>
+      <td><span class="badge badge-progress">${v.inProgress}</span></td>
+      <td><span class="badge badge-resolved">${v.resolved}</span></td>
+      <td style="min-width:130px;">
+        <div style="font-weight:700;font-size:12px;margin-bottom:4px;">${v.resolutionRate}%</div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" style="width:${v.resolutionRate}%;"></div>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function fetchPublicStats() {
+  const mandal = document.getElementById("statsMandalFilter").value;
+  const url = mandal ? `/api/complaints/stats?mandal=${encodeURIComponent(mandal)}` : "/api/complaints/stats";
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.success) {
+      cachedStatsData = data;
+      renderPublicStats(data);
+    }
+  } catch (err) {
+    console.error("Stats fetch error:", err);
+  }
+}
+
+document.getElementById("statsMandalFilter").addEventListener("change", fetchPublicStats);
+window.addEventListener("vv:langchange", () => {
+  if (cachedStatsData) renderPublicStats(cachedStatsData);
+});
+document.addEventListener("DOMContentLoaded", fetchPublicStats);
+</script>
 </body>
 </html>

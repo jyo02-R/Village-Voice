@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Village Admin Login</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -10,7 +11,7 @@
 
 <div class="form-container">
 
-<h1>🏛️ Village Admin Login</h1>
+<h1 data-i18n="sarpanch_login_heading">🏛️ Village Admin Login</h1>
 
 <form id="sarpanchLoginForm">
 
@@ -18,84 +19,62 @@
 type="text"
 id="username"
 placeholder="Username"
+data-i18n-placeholder="ph_username"
 required>
 
 <input
 type="password"
 id="password"
 placeholder="Password"
+data-i18n-placeholder="ph_password"
 required>
 
-<button type="submit">
+<button type="submit" data-i18n="btn_login">
 Login
 </button>
 
-<p id="msg"></p>
+<p id="msg" style="margin-top:10px;text-align:center;font-weight:600;"></p>
 
 </form>
 
+<div class="helper-links">
+  <a href="sarpanch-select.html" data-i18n="opt_select_village">Select Village</a>
+  <a href="index.html" data-i18n="link_back_home">← Back to Home</a>
 </div>
 
+</div>
+
+<script src="i18n.js"></script>
 <script>
+const form = document.getElementById("sarpanchLoginForm");
 
-const form=document.getElementById("sarpanchLoginForm");
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const response = await fetch("/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: document.getElementById("username").value.trim(),
+      password: document.getElementById("password").value
+    })
+  });
 
-form.addEventListener("submit",async function(e){
+  const data = await response.json();
+  const msg = document.getElementById("msg");
 
-e.preventDefault();
-
-const response=await fetch("/api/admin/login",{
-
-method:"POST",
-
-headers:{
-
-"Content-Type":"application/json"
-
-},
-
-body:JSON.stringify({
-
-username:document.getElementById("username").value,
-
-password:document.getElementById("password").value
-
-})
-
+  if (data.success) {
+    msg.style.color = "green";
+    msg.innerHTML = "Login Successful";
+    localStorage.setItem("adminToken", data.token);
+    localStorage.setItem("sarpanch", JSON.stringify(data.sarpanch));
+    setTimeout(() => {
+      window.location.href = "sarpanch-dashboard.html";
+    }, 400);
+  } else {
+    msg.style.color = "red";
+    msg.innerHTML = data.message;
+  }
 });
-
-const data=await response.json();
-
-const msg=document.getElementById("msg");
-
-if(data.success){
-
-msg.style.color="green";
-
-msg.innerHTML="Login Successful";
-
-localStorage.setItem("adminToken",data.token);
-
-localStorage.setItem("sarpanch",JSON.stringify(data.sarpanch));
-
-setTimeout(()=>{
-
-window.location.href="sarpanch-dashboard.html";
-
-},500);
-
-}
-
-else{
-
-msg.style.color="red";
-
-msg.innerHTML=data.message;
-
-}
-
-});
-
 </script>
 
 </body>

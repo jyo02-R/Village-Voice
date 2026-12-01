@@ -10,14 +10,15 @@
 
 <div class="form-container">
 
-<h1>👤 User Login</h1>
+<h1 data-i18n="login_heading">👤 User Login</h1>
 
-<form id="loginForm"autocomplete="off">
+<form id="loginForm" autocomplete="off">
 
 <input
 type="text"
 id="loginUsername"
 placeholder="Username"
+data-i18n-placeholder="ph_username"
 autocomplete="off"
 required>
 
@@ -25,17 +26,24 @@ required>
 type="password"
 id="loginPassword"
 placeholder="Password"
+data-i18n-placeholder="ph_password"
 autocomplete="new-password"
 required>
 
-<button type="submit">
+<button type="submit" data-i18n="btn_login">
 Login
 </button>
 
 </form>
 
+<div class="helper-links">
+  <a href="register.html" data-i18n="link_no_account">New villager? Register here</a>
+  <a href="index.html" data-i18n="link_back_home">← Back to Home</a>
 </div>
 
+</div>
+
+<script src="i18n.js"></script>
 <script src="script.js"></script>
 
 </body>
