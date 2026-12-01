@@ -7,6 +7,7 @@ const {
   addComplaint,
   checkDuplicateComplaint,
   getPublicStats,
+  getComplaintMedia,
   getMyComplaints,
   reopenComplaint,
   submitFeedback,
@@ -17,6 +18,7 @@ const {
 
 // Static & specific routes BEFORE /:userId
 router.get("/stats", getPublicStats);
+router.get("/media/:mediaId", getComplaintMedia);
 router.post("/check-duplicate", checkDuplicateComplaint);
 
 router.get("/notifications/my", protectUser, getMyNotifications);

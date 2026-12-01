@@ -436,6 +436,51 @@ if (categoryEl && descriptionEl) {
   });
 }
 
+function resolveMediaUrl(val) {
+  if (!val) return "";
+  if (val.startsWith("/api/") || val.startsWith("http") || val.startsWith("data:")) return val;
+  return "/uploads/" + encodeURIComponent(val);
+}
+
+async function compressImageIfNeeded(file) {
+  if (!file || !file.type || !file.type.startsWith("image/") || file.size <= 1.2 * 1024 * 1024) {
+    return file;
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxDim = 1400;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(file);
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return resolve(file);
+          resolve(new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" }));
+        },
+        "image/jpeg",
+        0.82
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
 // =======================
 // COMPLAINT SUBMIT
 // =======================
@@ -469,9 +514,10 @@ if (complaintForm) {
     formData.append("priority", document.getElementById("priority")?.value || "Medium");
     formData.append("description", descriptionText);
 
-    const image = document.getElementById("image")?.files[0];
-    if (image) {
-      formData.append("image", image);
+    const rawImage = document.getElementById("image")?.files[0];
+    if (rawImage) {
+      const processedImage = await compressImageIfNeeded(rawImage);
+      formData.append("image", processedImage);
     }
 
     if (audioBlob) {
@@ -573,12 +619,14 @@ function renderMyComplaints(complaints) {
         ? `<p style="margin:8px 0;color:#374151;">${escapeHtml(c.description)}</p>`
         : `<p style="margin:8px 0;color:#6b7280;font-style:italic;">${escapeHtml(t("voice_only_label"))}</p>`;
 
-      const audioHtml = c.audio
-        ? `<div style="margin:8px 0;"><audio controls style="width:100%;max-width:420px;"><source src="/uploads/${encodeURIComponent(c.audio)}"></audio></div>`
+      const audioSrc = resolveMediaUrl(c.audio);
+      const audioHtml = audioSrc
+        ? `<div style="margin:8px 0;"><audio controls preload="metadata" src="${audioSrc}" style="width:100%;max-width:420px;" onerror="this.outerHTML='<small style=&quot;color:#6b7280;&quot;>🎤 Voice recording unavailable (previous temporary server file expired)</small>'"></audio></div>`
         : "";
 
-      const imageHtml = c.image
-        ? `<div style="margin:8px 0;"><img src="/uploads/${encodeURIComponent(c.image)}" alt="Complaint attachment" style="max-width:180px;border-radius:10px;border:1px solid #e5e7eb;"></div>`
+      const imageSrc = resolveMediaUrl(c.image);
+      const imageHtml = imageSrc
+        ? `<div style="margin:8px 0;"><img src="${imageSrc}" alt="Complaint attachment" style="max-width:200px;border-radius:10px;border:1px solid #e5e7eb;" onerror="this.outerHTML='<small style=&quot;color:#6b7280;&quot;>📷 Image unavailable (previous temporary server file expired)</small>'"></div>`
         : "";
 
       const noteHtml = c.statusRemark

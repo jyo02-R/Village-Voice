@@ -185,6 +185,12 @@ function esc(s) {
     .replace(/'/g, "&#39;");
 }
 
+function resolveMediaUrl(val) {
+  if (!val) return "";
+  if (val.startsWith("/api/") || val.startsWith("http") || val.startsWith("data:")) return val;
+  return "/uploads/" + encodeURIComponent(val);
+}
+
 function statusBadge(status) {
   const cls = status === "In Progress" ? "badge-progress" : status === "Resolved" ? "badge-resolved" : "badge-pending";
   const label = window.VV_I18N ? VV_I18N.translateStatus(status) : status;
@@ -227,10 +233,12 @@ function renderComplaintsTable() {
       ? `<div><span class="badge badge-duplicate">🔁 Repeated (${c.duplicateGroupCount}x)</span></div>`
       : "";
 
+    const imgSrc = resolveMediaUrl(c.image);
+    const audSrc = resolveMediaUrl(c.audio);
     const mediaHtml = `
       <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-        ${c.image ? `<img src="/uploads/${encodeURIComponent(c.image)}" width="100" style="border-radius:8px;">` : "<small style='color:#9ca3af;'>No Image</small>"}
-        ${c.audio ? `<audio controls style="width:175px;"><source src="/uploads/${encodeURIComponent(c.audio)}"></audio>` : "<small style='color:#9ca3af;'>No Voice</small>"}
+        ${imgSrc ? `<img src="${imgSrc}" width="100" style="border-radius:8px;" onerror="this.outerHTML='<small style=&quot;color:#9ca3af;&quot;>Image expired</small>'">` : "<small style='color:#9ca3af;'>No Image</small>"}
+        ${audSrc ? `<audio controls preload="metadata" src="${audSrc}" style="width:175px;" onerror="this.outerHTML='<small style=&quot;color:#9ca3af;&quot;>Voice expired</small>'"></audio>` : "<small style='color:#9ca3af;'>No Voice</small>"}
       </div>
     `;
 
